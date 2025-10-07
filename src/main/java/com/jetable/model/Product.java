@@ -59,7 +59,7 @@ public class Product {
         this.image = image;
     }
 
-    git brapublic Double getPrix() {
+    public Double getPrix() {
         return prix;
     }
 
