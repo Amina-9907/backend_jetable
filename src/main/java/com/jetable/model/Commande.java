@@ -1,79 +1,46 @@
 package com.jetable.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 @Entity
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class Commande {
     @Id
-    @GeneratedValue
-    private int id;
-    private int idProduct;
-    private Date dateCommande;
-    private int quantite;
-    private Boolean commandePayee;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-    public Commande(int id ,int idProduct, Date dateCommande, int quantite, Boolean commandePayee ){
-        this.id = id;
-        this.idProduct = idProduct;
-        this.dateCommande = dateCommande;
-        this.quantite = quantite;
-        this.commandePayee = commandePayee;
+    //private Long userId;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private User user;
+
+    @OneToMany(mappedBy = "commande", cascade = CascadeType.ALL)
+    private List<CommandeItem> items = new ArrayList<>();
+
+    @Column(nullable = false)
+    private Double total;
+
+    @Enumerated(EnumType.STRING)
+    private StatutCommande statut;
+
+    private String adresseLivraison;
+
+    private LocalDateTime dateCommande;
+
+    public enum StatutCommande {
+        EN_ATTENTE, CONFIRMEE, EXPEDIEE, LIVREE, ANNULEE
     }
-
-
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
-    }
-
-    public int getIdProduct() {
-        return idProduct;
-    }
-
-    public void setIdProduct(int idProduct) {
-        this.idProduct = idProduct;
-    }
-
-    public Date getDateCommande() {
-        return dateCommande;
-    }
-
-    public void setDateCommande(Date dateCommande) {
-        this.dateCommande = dateCommande;
-    }
-
-    public int getQuantite() {
-        return quantite;
-    }
-
-    public void setQuantite(int quantite) {
-        this.quantite = quantite;
-    }
-
-    public Boolean getCommandePayee() {
-        return commandePayee;
-    }
-
-    public void setCommandePayee(Boolean commandePayee) {
-        this.commandePayee = commandePayee;
-    }
-
-    @Override
-    public String toString() {
-        return "commande{" +
-                "id=" + id +
-                ", idProduct=" + idProduct +
-                ", dateCommande=" + dateCommande +
-                ", quantite=" + quantite +
-                ", commandePayee=" + commandePayee +
-                '}';
-    }
-
 }

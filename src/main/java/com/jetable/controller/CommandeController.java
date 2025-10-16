@@ -1,36 +1,65 @@
 package com.jetable.controller;
 
-import com.jetable.exceptions.CommandeNotFoundException;
-import com.jetable.exceptions.ImpossibleAjouterCommandeException;
+
 import com.jetable.model.Commande;
-import com.jetable.repository.CommandeRepository;
-import org.hibernate.tool.schema.spi.CommandAcceptanceException;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
+import com.jetable.model.User;
+import com.jetable.service.CommandeService;
+import lombok.Data;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.*;
 
-import java.util.Optional;
+import java.util.List;
 
+@RestController
+@RequestMapping("/api/commandes")
+@RequiredArgsConstructor
+@CrossOrigin(origins = "*")
 public class CommandeController {
+    private final CommandeService service;
 
-    @Autowired
-    CommandeRepository commandeRepository;
-
-    @PostMapping(value = "/commandes")
-    public ResponseEntity<Commande> ajouterCommande(@RequestBody Commande commande){
-        Commande nouvelleCommande= commandeRepository.save(commande);
-        if(nouvelleCommande == null) throw new ImpossibleAjouterCommandeException("Impossible d'ajouter cette commande");
-        return new ResponseEntity<Commande>(commande, HttpStatus.CREATED);
+    @GetMapping
+    public List<Commande> getAll() {
+        return service.getAll();
     }
 
-    @GetMapping(value= "/commandes/{id}")
-    public Optional<Commande> recupererUneCommande(@PathVariable int id){
-        Optional<Commande> commande= commandeRepository.findById(id);
-        if (!commande.isPresent()) throw new CommandeNotFoundException("Cette commande n'existe pas");
-        return commande;
+    @GetMapping("/{id}")
+    public Commande getById(@PathVariable Long id) {
+        return service.getById(id);
+    }
+
+    @GetMapping("/user/{userId}")
+    public List<Commande> getByUser(@PathVariable Long userId) {
+        return service.getByUser(userId);
+    }
+
+    @PostMapping
+    public Commande creer(@RequestBody CreerCommandeRequest request) {
+        return service.creerCommande(request.getUser(), request.getAdresseLivraison());
+    }
+
+    @PatchMapping("/{id}/statut")
+    public Commande updateStatut(
+            @PathVariable Long id,
+            @RequestBody UpdateStatutRequest request
+    ) {
+        return service.updateStatut(id, request.getStatut());
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> annuler(@PathVariable Long id) {
+        service.annuler(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @Data
+    static class CreerCommandeRequest {
+        private User user;
+        private String adresseLivraison;
+    }
+
+    @Data
+    static class UpdateStatutRequest {
+        private Commande.StatutCommande statut;
     }
 }

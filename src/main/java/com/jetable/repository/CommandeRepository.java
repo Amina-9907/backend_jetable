@@ -3,6 +3,9 @@ package com.jetable.repository;
 import com.jetable.model.Commande;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface CommandeRepository extends JpaRepository<Commande, Integer> {
+import java.util.List;
 
+public interface CommandeRepository extends JpaRepository<Commande, Long> {
+    List<Commande> findByUserId(Long userId);
+    List<Commande> findByStatut(Commande.StatutCommande statut);
 }

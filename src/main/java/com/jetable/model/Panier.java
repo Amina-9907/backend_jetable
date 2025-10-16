@@ -1,59 +1,37 @@
 package com.jetable.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class Panier {
-
     @Id
-    @GeneratedValue
-    private int id;
-    private List<Product> products = new  ArrayList<>();
-    private Double totalPrix;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-    public Panier(int id, List<Product> products, Double totalPrix) {
-        this.id = id;
-        this.products = products;
-        this.totalPrix = totalPrix;
-    }
+    @OneToOne
+    @JoinColumn(name = "user_id", referencedColumnName = "id")
+    private User user;
 
-    public int getId() {
-        return id;
-    }
+    @OneToMany(mappedBy = "panier", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<PanierItem> items = new ArrayList<>();
 
-    public void setId(int id) {
-        this.id = id;
-    }
+    private LocalDateTime createdAt;
 
-    public List<Product> getProducts() {
-        return products;
-    }
-
-    public void setProducts(List<Product> products) {
-        this.products = products;
-    }
-
-    public Double getTotalPrix() {
-        return totalPrix;
-    }
-
-    public void setTotalPrix(Double totalPrix) {
-        this.totalPrix = totalPrix;
-    }
-
-    @Override
-    public String toString() {
-        return "Panier{" +
-                "id=" + id +
-                ", products=" + products +
-                ", totalPrix=" + totalPrix +
-                '}';
+    public Double getTotal() {
+        return items.stream()
+                .mapToDouble(PanierItem::getSousTotal)
+                .sum();
     }
 }

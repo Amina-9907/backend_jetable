@@ -3,5 +3,8 @@ package com.jetable.repository;
 import com.jetable.model.Panier;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface PanierRepository extends JpaRepository<Panier, Integer> {
+import java.util.Optional;
+
+public interface PanierRepository extends JpaRepository<Panier, Long> {
+    Optional<Panier> findByUserId(Long userId);
 }
